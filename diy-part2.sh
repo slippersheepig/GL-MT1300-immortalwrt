@@ -12,7 +12,7 @@
 
 # Modify default IP
 sed -i 's/192.168.1.1/192.168.6.1/g' package/base-files/files/bin/config_generate
-sed -i '1iPKG_USE_MIPS16:=0' package/luci-app-passwall-packages/sing-box/Makefile
+#sed -i '1iPKG_USE_MIPS16:=0' package/luci-app-passwall-packages/sing-box/Makefile
 
 # Modify default theme
 sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci/Makefile
@@ -27,3 +27,13 @@ sed -i 's/OpenWrt/Sheep-Router/g' package/base-files/files/bin/config_generate
 # rm -rf tmp-kenzo
 # sed -i '\#files/adguardhome#d' feeds/packages/net/adguardhome/Makefile
 # sed -i '\#\$(INSTALL_DIR) \$(1)/etc#d' feeds/packages/net/adguardhome/Makefile
+
+# Replace only HomeProxy and its sing-box backend with the maintained kenzok8/small packages.
+if [ -d feeds/small/luci-app-homeproxy ] && [ -d feeds/small/sing-box ]; then
+  rm -rf feeds/luci/applications/luci-app-homeproxy feeds/packages/net/sing-box
+  cp -a feeds/small/luci-app-homeproxy feeds/luci/applications/luci-app-homeproxy
+  cp -a feeds/small/sing-box feeds/packages/net/sing-box
+else
+  echo "ERROR: kenzok8/small HomeProxy/sing-box feed packages not found" >&2
+  exit 1
+fi
