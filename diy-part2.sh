@@ -35,27 +35,12 @@ if [ -d feeds/small/luci-app-homeproxy ] && [ -d feeds/small/sing-box ]; then
   cp -a feeds/small/sing-box feeds/packages/net/sing-box
   # Remove the large optional Noto Color Emoji font from HomeProxy Dashboard.
   HP_DASHBOARD="feeds/luci/applications/luci-app-homeproxy/root/etc/homeproxy/dashboard"
-
   if [ -d "$HP_DASHBOARD/assets" ]; then
     find "$HP_DASHBOARD/assets" -type f \
       -name 'noto-color-emoji-*.woff2' -delete
-
     # Remove the corresponding CSS font declaration.
     find "$HP_DASHBOARD/assets" -type f -name '*.css' \
       -exec sed -i 's/@font-face{font-family:Noto Color Emoji;[^}]*}//g' {} +
-  fi
-  # Fix HomeProxy client page passing raw host data instead of the Hosts object.
-  HOME_PROXY_CLIENT=feeds/luci/applications/luci-app-homeproxy/htdocs/luci-static/resources/view/homeproxy/client.js
-  if [ ! -f "$HOME_PROXY_CLIENT" ]; then
-    echo "ERROR: HomeProxy client page not found: $HOME_PROXY_CLIENT" >&2
-    exit 1
-  fi
-  if grep -Fq 'data[2]?.hosts' "$HOME_PROXY_CLIENT"; then
-    sed -i 's/data\[2\]?\.hosts/data[2]/g' "$HOME_PROXY_CLIENT"
-    if grep -Fq 'data[2]?.hosts' "$HOME_PROXY_CLIENT"; then
-      echo "ERROR: failed to patch HomeProxy client page" >&2
-      exit 1
-    fi
   fi
 else
   echo "ERROR: kenzok8/small HomeProxy/sing-box feed packages not found" >&2
