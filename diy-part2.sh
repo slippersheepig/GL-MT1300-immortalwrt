@@ -33,6 +33,17 @@ if [ -d feeds/small/luci-app-homeproxy ] && [ -d feeds/small/sing-box ]; then
   rm -rf feeds/luci/applications/luci-app-homeproxy feeds/packages/net/sing-box
   cp -a feeds/small/luci-app-homeproxy feeds/luci/applications/luci-app-homeproxy
   cp -a feeds/small/sing-box feeds/packages/net/sing-box
+  # Remove the large optional Noto Color Emoji font from HomeProxy Dashboard.
+  HP_DASHBOARD="feeds/luci/applications/luci-app-homeproxy/root/etc/homeproxy/dashboard"
+
+  if [ -d "$HP_DASHBOARD/assets" ]; then
+    find "$HP_DASHBOARD/assets" -type f \
+      -name 'noto-color-emoji-*.woff2' -delete
+
+    # Remove the corresponding CSS font declaration.
+    find "$HP_DASHBOARD/assets" -type f -name '*.css' \
+      -exec sed -i 's/@font-face{font-family:Noto Color Emoji;[^}]*}//g' {} +
+  fi
   # Fix HomeProxy client page passing raw host data instead of the Hosts object.
   HOME_PROXY_CLIENT=feeds/luci/applications/luci-app-homeproxy/htdocs/luci-static/resources/view/homeproxy/client.js
   if [ ! -f "$HOME_PROXY_CLIENT" ]; then
